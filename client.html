@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Grading System</title>
+<style>
+body{font-family:Arial;margin:30px;background:#f8fafc;}
+h1{color:#2563eb;}
+textarea{width:100%;padding:10px;margin-top:6px;border:1px solid #ccc;border-radius:4px;}
+button{margin-top:10px;padding:10px 15px;background:#2563eb;color:white;border:none;border-radius:6px;cursor:pointer;}
+.result{margin-top:15px;padding:10px;background:#eef;border-radius:6px;}
+</style>
+</head>
+<body>
+<h1>Smart Grading System</h1>
+<label>Reference Answer:</label>
+<textarea id="ref" rows="4"></textarea>
+<label>Student Answer:</label>
+<textarea id="stu" rows="4"></textarea>
+<button onclick="grade()">Grade Answer</button>
+<div id="res" class="result"></div>
+<script>
+async function grade(){
+  const reference = document.getElementById('ref').value.trim();
+  const student = document.getElementById('stu').value.trim();
+  const resBox = document.getElementById('res');
+  resBox.innerText = 'Grading...';
+  try{
+    const res = await fetch('http://localhost:5000/api/grade', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({reference, student})
+    });
+    const data = await res.json();
+    resBox.innerText = data.error ? data.error : 
+      `Similarity: ${data.score}\nPercent: ${data.percent}%`;
+  }catch(e){
+    resBox.innerText = 'Error: ' + e.message;
+  }
+}
+</script>
+</body>
+</html>
